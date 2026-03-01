@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>监控控制台 - 策略管理</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-page">
+  <aside class="sidebar">
+    <div class="sidebar-brand">监控控制台</div>
+    <nav class="sidebar-nav">
+      <div class="nav-group" data-group="monitor" aria-expanded="true">
+        <button type="button" class="nav-group-title">
+          <span class="nav-icon">📊</span>
+          <span>监控中心</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div class="nav-sub">
+          <a href="strategy.html" class="nav-sub-item">策略管理</a>
+          <a href="combination.html" class="nav-sub-item">组合管理</a>
+          <a href="channel.html" class="nav-sub-item">通道管理</a>
+          <a href="#" class="nav-sub-item">配置管理</a>
+          <a href="#" class="nav-sub-item">组合列表</a>
+        </div>
+      </div>
+      <div class="nav-group" data-group="schedule" aria-expanded="true">
+        <button type="button" class="nav-group-title">
+          <span class="nav-icon">📅</span>
+          <span>调度中心</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">调度列表</a>
+          <a href="#" class="nav-sub-item">调度日志</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a href="#" class="nav-item">
+          <span class="nav-icon">👤</span>
+          <span>用户管理</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <span id="sidebarUser">superman</span>
+      <a href="index.html" id="logoutBtn" class="logout-btn">退出</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h2>策略管理</h2>
+      <div class="topbar-right">
+        <span class="time" id="currentTime"></span>
+        <span class="status-dot online"></span>
+        <span class="status-text">系统正常</span>
+      </div>
+    </header>
+
+    <!-- 策略管理下：持仓明细 / 成交明细 / 信号明细 / 回合明细 / 每日绩效 -->
+    <div class="strategy-toolbar">
+      <div class="module-tabs">
+        <button type="button" class="module-tab active" data-module="position">持仓明细</button>
+        <button type="button" class="module-tab" data-module="trade">成交明细</button>
+        <button type="button" class="module-tab" data-module="signal">信号明细</button>
+        <button type="button" class="module-tab" data-module="round">回合明细</button>
+        <button type="button" class="module-tab" data-module="daily">每日绩效</button>
+      </div>
+      <div class="toolbar-actions">
+        <label class="checkbox-inline">
+          <input type="checkbox" id="autoRefresh" checked>
+          <span>自动刷新</span>
+        </label>
+        <select class="form-select" id="strategyFilter">
+          <option>全部策略</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btnRefresh">刷新</button>
+      </div>
+    </div>
+
+    <!-- 持仓明细内容 -->
+    <section class="table-card strategy-table-card" id="modulePosition">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th>品种</th>
+              <th>数量</th>
+              <th>浮盈</th>
+              <th>开仓时间</th>
+              <th>开仓价格</th>
+              <th>最大浮盈</th>
+            </tr>
+          </thead>
+          <tbody id="positionTableBody">
+            <!-- 由 script 从 /mgr/qrypos 接口加载 -->
+          </tbody>
+        </table>
+      </div>
+      <div class="table-summary" id="positionSummary">
+        本页小计：<strong id="positionCount">0</strong>笔，<strong id="positionLots">0</strong>手，<strong class="num-positive" id="positionTotalProfit">0</strong>
+      </div>
+      <div class="table-footer">
+        <span class="data-refresh-time">数据刷新时间：<span id="dataRefreshTime">2026.02.06 16:30:32</span></span>
+        <div class="pagination">
+          <span class="pagination-info">共 12 条</span>
+          <select class="form-select form-select-sm">
+            <option>25 条/页</option>
+          </select>
+          <span class="pagination-nav">
+            <button type="button" class="btn btn-sm" disabled>‹</button>
+            <button type="button" class="btn btn-sm active">1</button>
+            <button type="button" class="btn btn-sm" disabled>›</button>
+          </span>
+          <span class="pagination-goto">前往 <input type="number" value="1" min="1" class="input-page"> 页</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 成交明细列表 -->
+    <section class="table-card strategy-table-card module-panel" id="moduleTrade" hidden>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th class="col-sortable">品种 <span class="sort-icons">▲▼</span></th>
+              <th>时间</th>
+              <th>动作</th>
+              <th>价格</th>
+              <th>数量</th>
+              <th class="col-sortable">标记 <span class="sort-icons">▲▼</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:56</td>
+              <td><span class="action action-short">开空</span></td>
+              <td>14580</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:56</td>
+              <td><span class="action action-short">平多</span></td>
+              <td>14605</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:49</td>
+              <td><span class="action action-long">开多</span></td>
+              <td>14595</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:49</td>
+              <td><span class="action action-long">平空</span></td>
+              <td>14610</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:33</td>
+              <td><span class="action action-short">开空</span></td>
+              <td>14625</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:33</td>
+              <td><span class="action action-short">平多</span></td>
+              <td>14620</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:23</td>
+              <td><span class="action action-long">开多</span></td>
+              <td>14600</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:23</td>
+              <td><span class="action action-long">平空</span></td>
+              <td>14615</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:05</td>
+              <td><span class="action action-short">开空</span></td>
+              <td>14590</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 14:00</td>
+              <td><span class="action action-short">平多</span></td>
+              <td>14605</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 13:51</td>
+              <td><span class="action action-long">开多</span></td>
+              <td>14585</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td>26.02.06 13:51</td>
+              <td><span class="action action-long">平空</span></td>
+              <td>14600</td>
+              <td>1</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span class="data-refresh-time">数据刷新时间：<span id="dataRefreshTimeTrade">2026.02.06 16:35:04</span></span>
+      </div>
+    </section>
+    <!-- 信号明细列表 -->
+    <section class="table-card strategy-table-card module-panel" id="moduleSignal" hidden>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th class="col-sortable">品种 <span class="sort-icons">▲▼</span></th>
+              <th>目标数量</th>
+              <th>触发价格</th>
+              <th>触发时间</th>
+              <th class="col-sortable">标记 <span class="sort-icons">▲▼</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14580</td>
+              <td>26.02.06 14:59:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14595</td>
+              <td>26.02.06 14:58:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14590</td>
+              <td>26.02.06 14:57:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14585</td>
+              <td>26.02.06 14:56:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14600</td>
+              <td>26.02.06 14:55:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14605</td>
+              <td>26.02.06 14:54:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14595</td>
+              <td>26.02.06 14:53:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14590</td>
+              <td>26.02.06 14:52:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14610</td>
+              <td>26.02.06 14:51:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14600</td>
+              <td>26.02.06 14:50:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14595</td>
+              <td>26.02.06 14:49:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14580</td>
+              <td>26.02.06 14:48:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-positive">-1</span></td>
+              <td>14605</td>
+              <td>26.02.06 14:47:59,500</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="num-negative">1</span></td>
+              <td>14590</td>
+              <td>26.02.06 14:46:59,500</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span class="data-refresh-time">数据刷新时间：<span id="dataRefreshTimeSignal">2026.02.06 16:36:08</span></span>
+      </div>
+    </section>
+    <!-- 回合明细列表 -->
+    <section class="table-card strategy-table-card module-panel" id="moduleRound" hidden>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th class="col-sortable">品种 <span class="sort-icons">▲▼</span></th>
+              <th>方向</th>
+              <th>开仓时间</th>
+              <th>开仓价格</th>
+              <th>平仓时间</th>
+              <th>平仓价格</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 14:49</td>
+              <td>14605</td>
+              <td>26.02.06 14:56</td>
+              <td>14580</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 14:33</td>
+              <td>14625</td>
+              <td>26.02.06 14:49</td>
+              <td>14610</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 14:23</td>
+              <td>14600</td>
+              <td>26.02.06 14:33</td>
+              <td>14620</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 14:05</td>
+              <td>14590</td>
+              <td>26.02.06 14:23</td>
+              <td>14615</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 14:00</td>
+              <td>14605</td>
+              <td>26.02.06 14:05</td>
+              <td>14595</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 13:51</td>
+              <td>14600</td>
+              <td>26.02.06 14:00</td>
+              <td>14605</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 13:42</td>
+              <td>14585</td>
+              <td>26.02.06 13:51</td>
+              <td>14600</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 13:28</td>
+              <td>14595</td>
+              <td>26.02.06 13:42</td>
+              <td>14590</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 13:15</td>
+              <td>14580</td>
+              <td>26.02.06 13:28</td>
+              <td>14595</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 12:58</td>
+              <td>14610</td>
+              <td>26.02.06 13:15</td>
+              <td>14600</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 12:40</td>
+              <td>14590</td>
+              <td>26.02.06 12:58</td>
+              <td>14605</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 12:22</td>
+              <td>14600</td>
+              <td>26.02.06 12:40</td>
+              <td>14595</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 11:55</td>
+              <td>14575</td>
+              <td>26.02.06 12:22</td>
+              <td>14590</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-short">空</span></td>
+              <td>26.02.06 11:30</td>
+              <td>14585</td>
+              <td>26.02.06 11:55</td>
+              <td>14580</td>
+            </tr>
+            <tr>
+              <td>pydt_CF</td>
+              <td><a href="#" class="product-link">CZCE.CF.HOT</a></td>
+              <td><span class="dir dir-long">多</span></td>
+              <td>26.02.06 10:45</td>
+              <td>14570</td>
+              <td>26.02.06 11:30</td>
+              <td>14585</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer table-footer-with-status">
+        <span class="data-refresh-time">数据刷新时间：<span id="dataRefreshTimeRound">2026.02.06 16:38:10</span></span>
+        <span class="push-status"><span class="push-status-icon"></span>推送通道已连接</span>
+      </div>
+    </section>
+    <!-- 每日绩效页面 -->
+    <section class="table-card strategy-table-card module-panel daily-performance-panel" id="moduleDaily" hidden>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th>日期</th>
+              <th>当日盈亏</th>
+              <th>平仓盈亏</th>
+              <th>浮动盈亏</th>
+              <th>累计平仓盈亏</th>
+              <th>累计手数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pydt_CF</td>
+              <td>2026.02.06</td>
+              <td class="num-positive">-1850.00</td>
+              <td class="num-positive">-1850.0</td>
+              <td>0.0</td>
+              <td class="num-positive">-1850.0</td>
+              <td>0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="daily-chart-section">
+        <div class="daily-chart-toolbar">
+          <label class="daily-chart-label">资金规模</label>
+          <input type="number" class="form-input daily-capital-input" id="dailyCapital" value="5000000" min="1">
+          <button type="button" class="btn btn-primary btn-narrow" id="btnRedrawChart">重新绘图</button>
+        </div>
+        <h3 class="daily-chart-title">净值走势</h3>
+        <div class="daily-chart-wrap">
+          <canvas id="dailyNetValueChart" width="800" height="280"></canvas>
+        </div>
+      </div>
+      <div class="table-footer">
+        <span class="data-refresh-time">数据刷新时间：<span id="dataRefreshTimeDaily">2026.02.06 16:40:41</span></span>
+        <div class="pagination">
+          <span class="pagination-info">共 1 条</span>
+          <select class="form-select form-select-sm">
+            <option>25 条/页</option>
+          </select>
+          <span class="pagination-nav">
+            <button type="button" class="btn btn-sm" disabled>‹</button>
+            <button type="button" class="btn btn-sm active">1</button>
+            <button type="button" class="btn btn-sm" disabled>›</button>
+          </span>
+          <span class="pagination-goto">前往 <input type="number" value="1" min="1" class="input-page"> 页</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      if (!document.body.classList.contains('dashboard-page')) return;
+      var user = null;
+      try { user = sessionStorage.getItem('monitor_console_user'); } catch (e) {}
+      if (!user) { window.location.href = 'index.html'; return; }
+
+      var sidebarUser = document.getElementById('sidebarUser');
+      if (sidebarUser) sidebarUser.textContent = user;
+
+      document.getElementById('logoutBtn') && document.getElementById('logoutBtn').addEventListener('click', function (e) {
+        e.preventDefault();
+        try { sessionStorage.removeItem('monitor_console_user'); } catch (e) {}
+        window.location.href = 'index.html';
+      });
+
+      function updateTime() {
+        var el = document.getElementById('currentTime');
+        if (el) el.textContent = new Date().toLocaleString('zh-CN');
+      }
+      updateTime();
+      setInterval(updateTime, 1000);
+
+      document.querySelectorAll('.nav-group-title').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var group = this.closest('.nav-group');
+          if (group && group.querySelector('.nav-sub')) {
+            group.setAttribute('aria-expanded', group.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+          }
+        });
+      });
+
+      var moduleTabs = document.querySelectorAll('.module-tab');
+      var panels = {
+        position: document.getElementById('modulePosition'),
+        trade: document.getElementById('moduleTrade'),
+        signal: document.getElementById('moduleSignal'),
+        round: document.getElementById('moduleRound'),
+        daily: document.getElementById('moduleDaily')
+      };
+      function drawDailyChart() {
+        var canvas = document.getElementById('dailyNetValueChart');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        var w = canvas.width;
+        var h = canvas.height;
+        var padding = { top: 24, right: 24, bottom: 36, left: 52 };
+        var chartW = w - padding.left - padding.right;
+        var chartH = h - padding.top - padding.bottom;
+        var yMin = 0.9496;
+        var yMax = 1.0496;
+        var yTicks = [0.96, 0.98, 1.0, 1.02, 1.04];
+        ctx.fillStyle = '#0f1419';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#2d3a4f';
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (var i = 0; i < yTicks.length; i++) {
+          var yVal = yTicks[i];
+          var y = padding.top + chartH - ((yVal - yMin) / (yMax - yMin)) * chartH;
+          ctx.strokeStyle = 'rgba(45, 58, 79, 0.6)';
+          ctx.beginPath();
+          ctx.moveTo(padding.left, y);
+          ctx.lineTo(padding.left + chartW, y);
+          ctx.stroke();
+          ctx.fillStyle = '#8b949e';
+          ctx.fillText(yVal.toFixed(2), padding.left - 8, y);
+        }
+        ctx.strokeStyle = '#2d3a4f';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('2026.02.06', padding.left + chartW / 2, padding.top + chartH + 10);
+        var yOne = padding.top + chartH - ((1.0 - yMin) / (yMax - yMin)) * chartH;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(padding.left + chartW / 2, yOne, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      moduleTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var name = this.getAttribute('data-module');
+          moduleTabs.forEach(function (t) { t.classList.remove('active'); });
+          this.classList.add('active');
+          Object.keys(panels).forEach(function (key) {
+            var panel = panels[key];
+            if (panel) panel.hidden = key !== name;
+          });
+          if (name === 'daily') drawDailyChart();
+        });
+      });
+
+      document.getElementById('btnRedrawChart') && document.getElementById('btnRedrawChart').addEventListener('click', drawDailyChart);
+
+      var QRYPOS_URL = 'http://106.75.241.22:8099/mgr/qrypos';
+      var POS_COOKIE_VALUE = 'WtMonSvr_sid=eyJ0b2tlbmluZm8iOiB7ImxvZ2luaWQiOiAic3VwZXJtYW4iLCAicm9sZSI6ICJzdXBlcm1hbiIsICJsb2dpbnRpbWUiOiAiMjAyNi8wMi8yNCAwOTowOTowMiIsICJleHBpcmV0aW1lIjogIjIwMjYuMDIuMjQgMTU6MDk6MDIiLCAicHJvZHVjdHMiOiAiIiwgImxvZ2luaXAiOiAiMjIzLjE2Ny4yMjUuMjI1In19.aZz6Lg.74um-nvApkFjpoeEsVtpSh4rPKE';
+
+      function numClass(n) {
+        if (n == null || n === '' || isNaN(Number(n))) return '';
+        return Number(n) >= 0 ? 'num-positive' : 'num-negative';
+      }
+
+      function renderPositionTable(list) {
+        var tbody = document.getElementById('positionTableBody');
+        if (!tbody) return;
+        var arr = Array.isArray(list) ? list : (list && list.data ? list.data : (list && list.list ? list.list : []));
+        var totalLots = 0;
+        var totalProfit = 0;
+        tbody.innerHTML = arr.map(function (row) {
+          var strategy = row.strategy || row.strategyName || row.策略 || '';
+          var symbol = row.symbol || row.instrumentId || row.品种 || '';
+          var volume = row.volume != null ? row.volume : (row.数量 != null ? row.数量 : row.vol || 0);
+          var floatProfit = row.floatProfit != null ? row.floatProfit : (row.浮盈 != null ? row.浮盈 : row.profit || 0);
+          var openTime = row.openTime || row.开仓时间 || row.open_time || '';
+          var openPrice = row.openPrice != null ? row.openPrice : (row.开仓价格 != null ? row.开仓价格 : row.open_price || '');
+          var maxFloatProfit = row.maxFloatProfit != null ? row.maxFloatProfit : (row.最大浮盈 != null ? row.最大浮盈 : row.max_profit || 0);
+          totalLots += Math.abs(Number(volume)) || 0;
+          totalProfit += Number(floatProfit) || 0;
+          return (
+            '<tr>' +
+            '<td>' + strategy + '</td>' +
+            '<td>' + symbol + '</td>' +
+            '<td>' + volume + '</td>' +
+            '<td class="' + numClass(floatProfit) + '">' + floatProfit + '</td>' +
+            '<td>' + openTime + '</td>' +
+            '<td>' + openPrice + '</td>' +
+            '<td class="' + numClass(maxFloatProfit) + '">' + maxFloatProfit + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var countEl = document.getElementById('positionCount');
+        var lotsEl = document.getElementById('positionLots');
+        var profitEl = document.getElementById('positionTotalProfit');
+        if (countEl) countEl.textContent = arr.length;
+        if (lotsEl) lotsEl.textContent = totalLots;
+        if (profitEl) {
+          profitEl.textContent = totalProfit;
+          profitEl.className = numClass(totalProfit);
+        }
+      }
+
+      function loadPositionData() {
+        var tbody = document.getElementById('positionTableBody');
+        var refreshEl = document.getElementById('dataRefreshTime');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-muted">加载中…</td></tr>';
+        fetch(QRYPOS_URL, {
+          headers: { 'X-WtMonSvr-Sid': POS_COOKIE_VALUE.replace(/^WtMonSvr_sid=/, '') }
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var list = Array.isArray(data) ? data : (data && data.data ? data.data : (data && data.list ? data.list : []));
+            renderPositionTable(list);
+            if (refreshEl) refreshEl.textContent = new Date().toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\//g, '.');
+          })
+          .catch(function (err) {
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-muted">加载失败：' + (err.message || '网络错误') + '</td></tr>';
+          });
+      }
+
+      function updateRefreshTime() {
+        var t = new Date().toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\//g, '.');
+        ['dataRefreshTime', 'dataRefreshTimeTrade', 'dataRefreshTimeSignal', 'dataRefreshTimeRound', 'dataRefreshTimeDaily'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = t;
+        });
+      }
+
+      document.getElementById('btnRefresh') && document.getElementById('btnRefresh').addEventListener('click', function () {
+        if (panels.position && !panels.position.hidden) loadPositionData();
+        else updateRefreshTime();
+      });
+
+      if (panels.position && !panels.position.hidden) loadPositionData();
+    })();
+  </script>
+</body>
+</html>

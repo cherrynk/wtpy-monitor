@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>监控控制台 - 通道管理</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-page channel-page">
+  <aside class="sidebar">
+    <div class="sidebar-brand">监控控制台</div>
+    <nav class="sidebar-nav">
+      <div class="nav-group" data-group="monitor" aria-expanded="true">
+        <button type="button" class="nav-group-title">
+          <span class="nav-icon">📊</span>
+          <span>监控中心</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div class="nav-sub">
+          <a href="strategy.html" class="nav-sub-item">策略管理</a>
+          <a href="combination.html" class="nav-sub-item">组合管理</a>
+          <a href="channel.html" class="nav-sub-item active">通道管理</a>
+          <a href="#" class="nav-sub-item">配置管理</a>
+          <a href="#" class="nav-sub-item">组合列表</a>
+        </div>
+      </div>
+      <div class="nav-group" data-group="schedule" aria-expanded="true">
+        <button type="button" class="nav-group-title">
+          <span class="nav-icon">📅</span>
+          <span>调度中心</span>
+          <span class="nav-arrow">▼</span>
+        </button>
+        <div class="nav-sub">
+          <a href="#" class="nav-sub-item">调度列表</a>
+          <a href="#" class="nav-sub-item">调度日志</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a href="#" class="nav-item">
+          <span class="nav-icon">👤</span>
+          <span>用户管理</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <span id="sidebarUser">superman</span>
+      <a href="index.html" id="logoutBtn" class="logout-btn">退出</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h2>通道管理</h2>
+      <div class="topbar-right">
+        <span class="time" id="currentTime"></span>
+        <span class="status-dot online"></span>
+        <span class="status-text">系统正常</span>
+      </div>
+    </header>
+
+    <!-- 通道管理子模块：持仓明细 | 成交明细 | 订单明细 | 资金明细 -->
+    <div class="section-tabs" role="tablist">
+      <button type="button" class="section-tab active" data-panel="holdings" role="tab">持仓明细</button>
+      <button type="button" class="section-tab" data-panel="trades" role="tab">成交明细</button>
+      <button type="button" class="section-tab" data-panel="orders" role="tab">订单明细</button>
+      <button type="button" class="section-tab" data-panel="funds" role="tab">资金明细</button>
+    </div>
+
+    <!-- 持仓明细 -->
+    <section class="channel-panel" id="channelPanelHoldings">
+      <div class="strategy-toolbar">
+        <div class="toolbar-actions" style="margin-left: auto;">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="channelAutoRefresh">
+            <span>自动刷新</span>
+          </label>
+          <select class="form-select" id="channelFilter">
+            <option>全部通道</option>
+            <option>simnow</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="channelBtnRefresh">🔄 刷新</button>
+        </div>
+      </div>
+
+      <div class="table-card strategy-table-card">
+        <div class="table-wrap">
+          <table class="data-table channel-holdings-table">
+            <thead>
+              <tr>
+                <th>通道</th>
+                <th class="col-sortable">品种 <span class="sort-icons">▲</span></th>
+                <th>多头</th>
+                <th>空头</th>
+              </tr>
+            </thead>
+            <tbody id="channelHoldingsBody">
+              <!-- 由 script 填充 -->
+            </tbody>
+            <tfoot>
+              <tr class="channel-summary-row">
+                <td>总计</td>
+                <td id="channelTotalCount">11笔</td>
+                <td id="channelTotalLong">昨0手 | 今7手</td>
+                <td id="channelTotalShort">昨0手 | 今8手</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 成交明细（占位） -->
+    <section class="channel-panel" id="channelPanelTrades" hidden>
+      <div class="table-card">
+        <div class="table-placeholder">成交明细</div>
+      </div>
+    </section>
+
+    <!-- 订单明细（占位） -->
+    <section class="channel-panel" id="channelPanelOrders" hidden>
+      <div class="table-card">
+        <div class="table-placeholder">订单明细</div>
+      </div>
+    </section>
+
+    <!-- 资金明细（占位） -->
+    <section class="channel-panel" id="channelPanelFunds" hidden>
+      <div class="table-card">
+        <div class="table-placeholder">资金明细</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+.sidebar {
+  width: 220px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  padding: 1.25rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+}
+
+.brandIcon {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.nav {
+  flex: 1;
+  padding: 0.5rem 0;
+  overflow-y: auto;
+}
+
+/* 首页 - 独立高亮样式（参考图浅绿激活态） */
+.home,
+.homeActive {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0.25rem 0.25rem;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.home:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.homeActive {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+}
+
+.homeActive:hover {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--success);
+}
+
+.group {
+  margin-bottom: 0.25rem;
+}
+
+.groupTitleWrap {
+  display: flex;
+  align-items: center;
+}
+
+.groupTitle,
+.groupTitleActive {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 0.2s, color 0.2s;
+  min-width: 0;
+  border-left: 3px solid transparent;
+}
+
+.groupTitle:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.groupTitleActive {
+  background: rgba(6, 182, 212, 0.12);
+  color: var(--primary);
+  border-left-color: var(--primary);
+}
+
+.icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.groupLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  margin-right: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  transition: color 0.2s, background 0.2s;
+}
+
+.chevron:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* 参考图：展开 ▲ / 收起 ▼ */
+.chevronIcon {
+  display: inline-block;
+  font-size: 0.6rem;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.sub {
+  padding-left: 0.5rem;
+  overflow: hidden;
+  transition: opacity 0.2s ease-out;
+}
+
+.subCollapsed {
+  display: none;
+}
+
+.subGroup {
+  margin-bottom: 0.25rem;
+}
+
+.subGroupLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.35rem 1rem 0.2rem 2rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  opacity: 0.9;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.2s, background 0.2s;
+}
+
+.subGroupLabel:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.subGroupLabel .chevronIcon {
+  font-size: 0.55rem;
+}
+
+.subSub {
+  padding-left: 0.5rem;
+}
+
+.subItem,
+.subItemActive {
+  display: block;
+  padding: 0.5rem 1rem 0.5rem 2rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  border-left: 2px solid transparent;
+  transition: background 0.2s, color 0.2s;
+}
+
+.subItem:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.subItemActive {
+  color: var(--success);
+  border-left-color: var(--success);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.subGroup .subItem,
+.subGroup .subItemActive {
+  padding-left: 2.5rem;
+}
+
+.footer {
+  padding: 1rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.user {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.logout {
+  color: var(--primary);
+  text-decoration: none;
+}
+.logout:hover {
+  text-decoration: underline;
+}

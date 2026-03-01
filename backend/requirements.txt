@@ -1,0 +1,3 @@
+# WonderTrader 监控服务 WtMonSvr 依赖
+# 官方文档: https://wtdocs.readthedocs.io/zh/latest/docs/console/wtmonsvr.html
+wtpy>=0.3.5
